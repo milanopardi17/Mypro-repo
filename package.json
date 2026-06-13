@@ -24,7 +24,7 @@
     "db:validate-seed": "node scripts/validate-seed-schema.mjs",
     "db:wait": "node scripts/wait-for-db.js",
     "release": "node scripts/release.js",
-    "postinstall": "node -e \"const fs=require('fs'); const { execSync } = require('child_process'); if (fs.existsSync('./prisma/schema.prisma')) { execSync('prisma generate --schema=./prisma/schema.prisma', { stdio: 'inherit' }); } else { console.log('Skipping Prisma generate: prisma/schema.prisma not found'); }\""
+    "postinstall": "node -e \"const fs=require('fs'); const { execSync } = require('child_process'); if (fs.existsSync('./prisma/schema.prisma') && process.env.DATABASE_URL) { try { execSync('prisma generate --schema=./prisma/schema.prisma', { stdio: 'inherit' }); } catch (e) { console.log('Warning: Prisma generate failed (may be expected at build time)'); } } else { console.log(process.env.DATABASE_URL ? 'Skipping Prisma generate: prisma/schema.prisma not found' : 'Skipping Prisma generate: DATABASE_URL not set'); }\""
   },
 
   "prisma": {

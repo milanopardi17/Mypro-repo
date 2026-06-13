@@ -13,9 +13,11 @@ ARG DATABASE_URL=""
 ARG DIRECT_URL=""
 COPY package.json package-lock.json ./
 COPY prisma ./prisma
-RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+# Skip postinstall to avoid Prisma generation at build time
+RUN if [ -f package-lock.json ]; then npm ci --ignore-scripts; else npm install --ignore-scripts; fi
 COPY . .
-RUN if [ -f ./prisma/schema.prisma ]; then npx prisma generate --schema=./prisma/schema.prisma; else echo 'Skipping Prisma generate: prisma/schema.prisma not found'; fi && npm run build
+# Skip Prisma generate during build; it will run at runtime
+RUN npm run build
 
 FROM node:22-bullseye-slim AS runner
 WORKDIR /app
