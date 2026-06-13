@@ -14,7 +14,8 @@ export default defineConfig({
   },
   datasource: {
     provider: 'postgresql',
-    url: env('DATABASE_URL'),
-    directUrl: env('DIRECT_URL'),
+    // Use fallback URL for build-time Prisma generation when DATABASE_URL not available
+    url: env.optionalString('DATABASE_URL') || 'postgresql://user:password@localhost:5432/db?schema=public',
+    directUrl: env.optionalString('DIRECT_URL') || 'postgresql://user:password@localhost:5432/db',
   },
 })

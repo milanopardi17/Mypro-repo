@@ -8,6 +8,9 @@ RUN if [ -f package-lock.json ]; then npm ci --omit=dev; else npm install --omit
 
 FROM node:22-bullseye-slim AS build
 WORKDIR /app
+# Build-time args for Prisma (required but not used at build)
+ARG DATABASE_URL=""
+ARG DIRECT_URL=""
 COPY package.json package-lock.json ./
 COPY prisma ./prisma
 RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
