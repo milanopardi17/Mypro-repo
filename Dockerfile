@@ -9,9 +9,10 @@ RUN if [ -f package-lock.json ]; then npm ci --omit=dev; else npm install --omit
 FROM node:22-bullseye-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
+COPY prisma ./prisma
 RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 COPY . .
-RUN npx prisma generate && npm run build
+RUN if [ -f ./prisma/schema.prisma ]; then npx prisma generate --schema=./prisma/schema.prisma; else echo 'Skipping Prisma generate: prisma/schema.prisma not found'; fi && npm run build
 
 FROM node:22-bullseye-slim AS runner
 WORKDIR /app

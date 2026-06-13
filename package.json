@@ -16,7 +16,7 @@
     "validate:prisma": "prisma validate",
     "validate:migrations": "node scripts/validate-migrations.mjs",
     "validate:build": "npm run build",
-    "db:generate": "prisma generate",
+    "db:generate": "prisma generate --schema=./prisma/schema.prisma",
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "db:seed": "prisma db seed",
@@ -24,7 +24,11 @@
     "db:validate-seed": "node scripts/validate-seed-schema.mjs",
     "db:wait": "node scripts/wait-for-db.js",
     "release": "node scripts/release.js",
-    "postinstall": "prisma generate"
+    "postinstall": "if [ -f ./prisma/schema.prisma ]; then prisma generate --schema=./prisma/schema.prisma; else echo 'Skipping Prisma generate: prisma/schema.prisma not found'; fi"
+  },
+
+  "prisma": {
+    "schema": "./prisma/schema.prisma"
   },
 
   "engines": {
